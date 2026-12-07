@@ -8,6 +8,7 @@ updates:
       - "/.github/actions/toolchain"
     schedule:
       interval: weekly
+    labels: [dependencies]
     groups:
       github-actions:
         update-types: [minor, patch]
