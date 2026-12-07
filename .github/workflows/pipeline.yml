@@ -1,0 +1,73 @@
+name: pipeline
+
+# Runs the make targets every repo has (see README). Steps a repo doesn't
+# configure are skipped.
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        type: string
+        default: ubuntu-latest
+      deploy:
+        description: Deploy after a green check
+        type: boolean
+        default: false
+      stage:
+        type: string
+        default: prod
+
+jobs:
+  check:
+    runs-on: ${{ inputs.runs-on }}
+    outputs:
+      steps: ${{ steps.steps.outputs.steps }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: splieth/workflows/.github/actions/toolchain@main
+      - id: steps
+        name: Steps
+        run: |
+          steps=$(make -s steps 2>/dev/null || true)
+          echo "steps=$steps" >> "$GITHUB_OUTPUT"
+          echo "Steps: ${steps:-none}"
+      - name: Setup
+        if: contains(format(' {0} ', steps.steps.outputs.steps), ' setup ')
+        run: make setup
+      - name: Lint
+        if: contains(format(' {0} ', steps.steps.outputs.steps), ' lint ')
+        run: make lint
+      - name: Test
+        if: contains(format(' {0} ', steps.steps.outputs.steps), ' test ')
+        run: make test
+      - name: Build
+        if: contains(format(' {0} ', steps.steps.outputs.steps), ' build ')
+        run: make build
+      - name: Smoke
+        if: contains(format(' {0} ', steps.steps.outputs.steps), ' smoke ')
+        run: make smoke
+      - name: E2E
+        if: contains(format(' {0} ', steps.steps.outputs.steps), ' e2e ')
+        run: make e2e
+
+  deploy:
+    needs: check
+    if: inputs.deploy && contains(format(' {0} ', needs.check.outputs.steps), ' deploy ')
+    runs-on: ${{ inputs.runs-on }}
+    environment: ${{ inputs.stage }}
+    concurrency: deploy-${{ inputs.stage }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: splieth/workflows/.github/actions/toolchain@main
+      - name: Setup
+        if: contains(format(' {0} ', needs.check.outputs.steps), ' setup ')
+        run: make setup
+      - name: Deploy
+        run: make deploy STAGE="$STAGE"
+        env:
+          STAGE: ${{ inputs.stage }}
+      - name: Smoke
+        if: contains(format(' {0} ', needs.check.outputs.steps), ' smoke ')
+        run: make smoke STAGE="$STAGE"
+        env:
+          STAGE: ${{ inputs.stage }}

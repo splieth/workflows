@@ -1,0 +1,41 @@
+name: toolchain
+description: Install the toolchain a repo needs, based on its files.
+
+runs:
+  using: composite
+  steps:
+    # A mise config pins everything; the per-language steps only run without one.
+    - name: mise
+      if: hashFiles('mise.toml', '.mise.toml', '.tool-versions') != ''
+      uses: jdx/mise-action@v5
+
+    - name: Go
+      if: hashFiles('mise.toml', '.mise.toml', '.tool-versions') == '' && hashFiles('go.mod') != ''
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+
+    - name: Python
+      if: hashFiles('mise.toml', '.mise.toml', '.tool-versions') == '' && hashFiles('pyproject.toml', 'uv.lock') != ''
+      uses: astral-sh/setup-uv@v10.4.2
+
+    - name: Node
+      if: hashFiles('mise.toml', '.mise.toml', '.tool-versions') == '' && hashFiles('package.json') != ''
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: ${{ hashFiles('.nvmrc') != '' && '.nvmrc' || '' }}
+        node-version: ${{ hashFiles('.nvmrc') == '' && 'lts/*' || '' }}
+
+    - name: Ruby
+      if: hashFiles('mise.toml', '.mise.toml', '.tool-versions') == '' && hashFiles('Gemfile') != ''
+      uses: ruby/setup-ruby@v1.348.0
+      with:
+        ruby-version: ${{ hashFiles('.ruby-version') == '' && 'ruby' || '' }}
+        bundler-cache: true
+
+    - name: Java
+      if: hashFiles('mise.toml', '.mise.toml', '.tool-versions') == '' && hashFiles('pom.xml', 'gradlew') != ''
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "21"
