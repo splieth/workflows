@@ -59,6 +59,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: splieth/workflows/.github/actions/toolchain@main
+      - name: Secrets
+        # Exposes every secret of the repo and the stage's environment as an
+        # env var for the deploy job. Values stay masked in the log.
+        env:
+          SECRETS: ${{ toJSON(secrets) }}
+        run: |
+          jq -r 'to_entries[] | select(.key != "github_token")
+            | "\(.key)<<__SECRET_EOF__\n\(.value)\n__SECRET_EOF__"' <<<"$SECRETS" >> "$GITHUB_ENV"
       - name: Setup
         if: contains(format(' {0} ', needs.check.outputs.steps), ' setup ')
         run: make setup

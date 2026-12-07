@@ -42,5 +42,6 @@ Repo variables, all optional:
 - `CI_RUNS_ON`: runner, e.g. `macos-latest` for Swift
 - `DEPLOY_STAGE`: stage for deploys from main (default `prod`)
 
-Secrets are passed through, and stage-specific secrets go into the
-environment of that stage.
+The `deploy` job gets every secret of the repo as an environment variable
+of the same name. Stage-specific secrets go into the GitHub environment of
+that stage.
