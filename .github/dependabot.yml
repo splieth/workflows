@@ -1,0 +1,13 @@
+# Managed by splieth/repo-manager, don't edit.
+# repoman generates the list below from the manifests in this repo.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/toolchain"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        update-types: [minor, patch]
