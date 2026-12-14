@@ -28,7 +28,7 @@ runs:
 
     - name: Ruby
       if: hashFiles('mise.toml', '.mise.toml', '.tool-versions') == '' && hashFiles('Gemfile') != ''
-      uses: ruby/setup-ruby@v1.348.0
+      uses: ruby/setup-ruby@v1.349.0
       with:
         ruby-version: ${{ hashFiles('.ruby-version') == '' && 'ruby' || '' }}
         bundler-cache: true
