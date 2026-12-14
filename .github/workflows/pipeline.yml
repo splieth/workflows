@@ -9,6 +9,10 @@ on:
       runs-on:
         type: string
         default: ubuntu-latest
+      deploy-runs-on:
+        description: Runner for the deploy job, if it needs another one than the check
+        type: string
+        default: ""
       deploy:
         description: Deploy after a green check
         type: boolean
@@ -53,7 +57,7 @@ jobs:
   deploy:
     needs: check
     if: inputs.deploy && contains(format(' {0} ', needs.check.outputs.steps), ' deploy ')
-    runs-on: ${{ inputs.runs-on }}
+    runs-on: ${{ inputs.deploy-runs-on || inputs.runs-on }}
     environment: ${{ inputs.stage }}
     concurrency: deploy-${{ inputs.stage }}
     steps:

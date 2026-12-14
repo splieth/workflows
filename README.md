@@ -40,6 +40,7 @@ that keep their code in subdirectories need a `mise.toml`.
 Repo variables, all optional:
 
 - `CI_RUNS_ON`: runner, e.g. `macos-latest` for Swift
+- `DEPLOY_RUNS_ON` (iOS apps): runner for the `deploy` job alone, so the check can stay on Linux while the release needs a Mac
 - `DEPLOY_STAGE`: stage for deploys from main (default `prod`)
 
 The `deploy` job gets every secret of the repo as an environment variable
